@@ -1,12 +1,14 @@
 package chnu.edu.inno.model.dto.response;
 
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 
+/**
+ * Metadata of a paginated result (page numbering starts from 0).
+ */
 @EqualsAndHashCode(callSuper = true)
 @Data
 @AllArgsConstructor
@@ -19,5 +21,4 @@ public class PaginationMetaData extends BaseMetaData {
     private int totalPages;
     private boolean isFirst;
     private boolean isLast;
-
 }

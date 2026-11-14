@@ -6,6 +6,9 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 
+/**
+ * Basic result information: HTTP-like code, success flag and error description.
+ */
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
@@ -17,10 +20,4 @@ public class BaseMetaData {
     private boolean success = true;
     @Builder.Default
     private String errorMessage = null;
-
-    public BaseMetaData(int code, boolean success) {
-        this.code = code;
-        this.success = success;
-    }
-
 }
