@@ -36,6 +36,7 @@ public final class WordFrequencyAnalyzerTest {
         equal(Map.of(longWord, 2), count(longWord + " " + longWord.toUpperCase(Locale.ROOT)), "long word");
         String split = " ".repeat(8190) + "Harry Potter";
         equal(Map.of("harry", 1, "potter", 1), count(split), "word across read buffers");
+        checkPackedScanner();
         StringBuilder many = new StringBuilder();
         Map<String, Integer> manyExpected = new HashMap<>();
         for (int i = 0; i < 20_000; i++) {
@@ -116,6 +117,41 @@ public final class WordFrequencyAnalyzerTest {
             Files.deleteIfExists(sample);
         }
         System.out.println("Passed " + checks + " checks.");
+    }
+
+    private static void checkPackedScanner() throws IOException {
+        // Each possible byte in each of the eight positions of the fast scanner.
+        ByteArrayOutputStream corpus = new ByteArrayOutputStream();
+        for (int position = 0; position < Long.BYTES; position++) {
+            for (int value = 0; value < 256; value++) {
+                byte[] sample = "AbCdEfGh ".getBytes(StandardCharsets.US_ASCII);
+                sample[position] = (byte) value;
+                corpus.writeBytes(sample);
+            }
+        }
+        byte[] data = corpus.toByteArray();
+        Map<String, Integer> expected = new HashMap<>();
+        var words = java.util.regex.Pattern.compile("[A-Za-z]+")
+                .matcher(new String(data, StandardCharsets.ISO_8859_1));
+        while (words.find()) {
+            expected.merge(words.group().toLowerCase(Locale.ROOT), 1, Integer::sum);
+        }
+        for (int chunk : new int[]{1, 3, 7, 8, 9, 31, data.length}) {
+            try (var stream = new ByteArrayInputStream(data) {
+                @Override
+                public synchronized int read(byte[] dest, int offset, int length) {
+                    return super.read(dest, offset, Math.min(length, chunk));
+                }
+            }) {
+                equal(expected, toMap(WordFrequencyAnalyzer.countWords(stream)), "chunk size " + chunk);
+            }
+        }
+        String huge = "abcdefgh".repeat(12_000);
+        equal(Map.of(huge, 2, "a", 1), count("a " + huge + " " + huge.toUpperCase(Locale.ROOT)),
+                "word longer than two input buffers, final word at EOF");
+        // The base-31 hashes differ by 2^63 and collide after setting the high tag bit.
+        equal(Map.of("maaeajgaakedi", 2, "ajaanaannaaaa", 1),
+                count("maaeajgaakedi ajaanaannaaaa MAAEAJGAAKEDI"), "long-key collision");
     }
 
     private static WordCounts counts(String text) throws IOException {

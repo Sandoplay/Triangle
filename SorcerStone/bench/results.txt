@@ -1,6 +1,30 @@
-Java 25.0.2, Windows 10, 16 CPUs
-
-version | cold ms (median of 5 JVMs) | warm ms median | warm ms min | allocated MB per run | counts retained KB | minimal -Xmx
-v1 | 1519.0 | 651.18 | 642.67 | 188.49 | - | 6.0 MB
-v2 | 60.9 | 8.69 | 8.23 | 7.23 | 566 | 2.0 MB
-v3 | 14.8 | 2.03 | 1.83 | 0.21 | 203 | 2.0 MB
+Java 25.0.2+10-69 | Windows 10 amd64 | 16 logical CPUs
+Input: src\txt\harry.txt | top 30 | matching reports for v2, v3 and v4
+Each JVM: -Xms256m -Xmx256m -XX:+UseSerialGC
+v1: 5 warm-up + 10 timed runs; v2-v4: 75 warm-up + 150 timed runs
+fork | version | first run (ms) | warm median (ms)
+1 | v1 | 964.573 | 522.681
+1 | v2 | 72.128 | 7.128
+1 | v3 | 20.945 | 1.826
+1 | v4 | 18.497 | 1.288
+2 | v2 | 70.726 | 7.124
+2 | v3 | 20.919 | 1.839
+2 | v4 | 18.316 | 1.268
+2 | v1 | 973.781 | 1022.918
+3 | v3 | 21.844 | 1.828
+3 | v4 | 17.536 | 1.264
+3 | v1 | 933.111 | 531.624
+3 | v2 | 74.135 | 7.286
+4 | v4 | 17.864 | 1.295
+4 | v1 | 951.457 | 526.501
+4 | v2 | 72.025 | 7.496
+4 | v3 | 27.040 | 1.955
+5 | v1 | 1037.657 | 527.059
+5 | v2 | 71.936 | 7.138
+5 | v3 | 22.396 | 1.845
+5 | v4 | 16.911 | 1.268
+version | median first run (ms) | median of warm medians (ms)
+v1 | 964.573 | 527.059
+v2 | 72.025 | 7.138
+v3 | 21.844 | 1.839
+v4 | 17.864 | 1.268

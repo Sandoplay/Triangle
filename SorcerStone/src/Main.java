@@ -38,14 +38,20 @@ public final class Main {
         long start = System.nanoTime();
         try (var stream = Files.newInputStream(input)) {
             var frequencies = WordFrequencyAnalyzer.countWords(stream);
+            StringBuilder report = new StringBuilder();
+            String newline = System.lineSeparator();
             for (var word : WordFrequencyAnalyzer.topWords(frequencies, limit)) {
-                output.println(word.word() + " " + word.count());
+                report.append(word.word()).append(' ').append(word.count()).append(newline);
+                if (report.length() >= 4096) {
+                    output.print(report);
+                    report.setLength(0);
+                }
             }
+            output.println(report.append("------"));
         } catch (IOException exception) {
             errors.println("Cannot read '" + input + "': " + exception.getMessage());
             return 1;
         }
-        output.println("------");
         output.println((System.nanoTime() - start) / 1_000_000);
         return 0;
     }
