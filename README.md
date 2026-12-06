@@ -1,3 +1,44 @@
+## OpenAPI (Swagger) анотації
+
+За основу взято гілку [gprohorov/inno `swagger`](https://github.com/gprohorov/inno/blob/swagger/src/main/java/chnu/edu/inno/controller/ItemController.java).
+Документацію описано для 5 CRUD-роутів у `controller/ItemController.java`:
+
+| Метод | URL | Відповіді в Swagger |
+|---|---|---|
+| GET | `/api/v1/items/{id}` | 200, 404 |
+| GET | `/api/v1/items` | 200 |
+| POST | `/api/v1/items` | 201, 400 (два приклади), 409 |
+| PUT | `/api/v1/items/{id}` | 200, 400 (два приклади), 404 |
+| DELETE | `/api/v1/items/{id}` | 200, 404 |
+
+Що використано:
+
+- `@Tag` на контролері: назва й опис групи.
+- `@Operation`: `summary` і `description` для кожного роуту.
+- `@ApiResponses` / `@ApiResponse`: кожен код відповіді має схему `{ meta, data }` (`@Schema` + `@StringToClassMapItem`) і приклад `@ExampleObject`.
+- `@Parameter`: опис і приклад для path-змінної `id`.
+- `@io.swagger.v3.oas.annotations.parameters.RequestBody`: опис і приклад тіла для POST і PUT.
+- `@Schema` на полях `Item` (опис, приклад, `minimum`, `required`) і на полях `AuditMetadata` (`READ_ONLY`, бо їх заповнює сервер).
+
+Спільні JSON-приклади (404, 400) винесено в константи, щоб не дублювати їх у кількох роутах.
+
+Swagger UI: http://localhost:8080/swagger-ui/index.html (потрібна MongoDB на `localhost:27017`).
+
+```
+./mvnw spring-boot:run
+```
+
+Скріншоти (кожен роут виконано через Try it out → Execute):
+
+| | |
+|---|---|
+| Огляд | [screenshots/0-overview.png](screenshots/0-overview.png) |
+| GET by id | [screenshots/1-get-by-id.png](screenshots/1-get-by-id.png) |
+| GET all | [screenshots/2-get-all.png](screenshots/2-get-all.png) |
+| POST | [screenshots/3-post-create.png](screenshots/3-post-create.png) |
+| PUT | [screenshots/4-put-update.png](screenshots/4-put-update.png) |
+| DELETE | [screenshots/5-delete.png](screenshots/5-delete.png) |
+
 ## Аудит змін даних за допомогою JaVers
 
 За основу взято проєкт [gprohorov/inno](https://github.com/gprohorov/inno/tree/inno-requirements):
